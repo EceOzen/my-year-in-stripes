@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Year in Stripes</title>
+<meta name="description" content="Turn your year into climate stripes: one line per day, coloured by the temperature of the city you were in.">
+<meta property="og:title" content="My Year in Stripes">
+<meta property="og:description" content="One line per day, coloured by the temperature of the city you were in.">
+</head>
+<body>
+<main>
+<header>
+<h1>My Year in Stripes</h1>
+<p>One line per day, coloured by the temperature of the city you were in. Tell it where you live and where you went, and it draws your year.</p>
+</header>
+<div class="cols">
+<form id="form" novalidate autocomplete="off">
+  <div class="row">
+    <div><label for="year">Year</label><select id="year"></select></div>
+    <div><label for="unit">Units</label><select id="unit"><option value="C">°C</option><option value="F">°F</option></select></div>
+  </div>
+  <div id="home"></div>
+  <h2>Where did you go?</h2>
+  <p class="hint">Optional. If two trips overlap, the lower one wins. Moved house? Add the new city as a trip.</p>
+  <div id="trips" style="display:grid;gap:12px"></div>
+  <button type="button" id="add">Add a trip</button>
+  <div><label for="name">Your name on the image (optional)</label><input id="name" maxlength="40"></div>
+  <button class="go" id="go">Draw my year</button>
+  <p class="msg" id="msg" role="alert"></p>
+</form>
+<section class="out" id="out" aria-label="Your stripes">
+  <canvas id="cv" width="2160" height="2700" role="img"></canvas>
+  <p class="cap" id="cap">Example: a whole year at home in Istanbul, 2026.</p>
+  <div id="done" hidden>
+    <ul class="facts" id="facts"></ul>
+    <div class="acts"><button type="button" id="save">Download PNG</button><button type="button" id="share" hidden>Share</button><button type="button" id="copy">Copy caption</button></div>
+  </div>
+</section>
+</div>
+<footer>
+<p>Your trips are saved only in this browser. City searches, coordinates and dates are sent to Open-Meteo to look up the weather, and nowhere else.</p>
+<p>Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>): daily mean temperatures from gridded reanalysis and weather models, so they can differ from your local station. Inspired by <a href="https://showyourstripes.info/">Ed Hawkins’ climate stripes</a>. Colours follow the days of your own year, so this shows weather, not climate change.</p>
+<p>Made by <a href="https://codebeyondtheearth.substack.com">Ece Özen İldem</a>.</p>
+</footer>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

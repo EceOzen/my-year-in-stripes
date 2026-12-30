@@ -1,5 +1,6 @@
 // Painting the picture on a canvas.
 import { DAY_MS, shortDate, startOfYear } from "./dates";
+import { summarise, surprise } from "./facts";
 import { spreadLabels } from "./layout";
 import { colourAt, colourScale, formatRange, formatTemp } from "./temperature";
 import type { Unit, YearData } from "./types";
@@ -10,14 +11,16 @@ const HEIGHT = 1350;
 const LEFT = 130;
 const HOME_RIGHT = 590;
 const AWAY_RIGHT = 715;
-const TOP = 200;
-const STRIPES_HEIGHT = 988;
+const TOP = 326;
+const STRIPES_HEIGHT = 862;
 const LABEL_X = 750;
 
 const BACKGROUND = "#0c1220";
 const TEXT = "#f2f4f8";
 const MUTED = "#a7b2c6";
 const NO_DATA = "#182237";
+const COLD = "#6baed6";
+const WARM = "#fb8a62";
 
 interface TextStyle {
   size: number;
@@ -59,12 +62,32 @@ export function drawYear(canvas: HTMLCanvasElement, data: YearData, unit: Unit, 
   const yOf = (day: number) => TOP + day * dayHeight;
   const scale = colourScale(data.days.map((d) => d.temp).filter((t) => t !== null));
 
+  drawHighlights(ctx, data, unit);
   drawStripes(ctx, data, scale, yOf);
   drawMonths(ctx, data.year, yOf);
   drawHomeLabel(ctx, data, yOf);
   drawTripLabels(ctx, data, unit, yOf);
   if (showNextYear) drawNextYear(ctx, data.year + 1);
   drawFooter(ctx, data, unit, scale);
+}
+
+/** The big numbers under the title, and the surprise if there is one. */
+function drawHighlights(ctx: CanvasRenderingContext2D, data: YearData, unit: Unit): void {
+  const summary = summarise(data);
+  if (!summary) return;
+  const { coldest, warmest, daysAway } = summary;
+  const items = [
+    { value: formatTemp(coldest.temp, unit), label: `coldest: ${coldest.city}, ${coldest.date}`, colour: COLD },
+    { value: formatTemp(warmest.temp, unit), label: `warmest: ${warmest.city}, ${warmest.date}`, colour: WARM },
+  ];
+  if (daysAway > 0) items.push({ value: String(daysAway), label: `day${daysAway > 1 ? "s" : ""} away from ${data.home}`, colour: TEXT });
+  items.forEach(({ value, label, colour }, i) => {
+    const x = 70 + i * 325;
+    write(ctx, value, x, 212, { size: 42, weight: 700, colour });
+    write(ctx, label, x, 247, { size: 20, colour: MUTED, maxWidth: 305 });
+  });
+  const extra = surprise(data, summary, unit);
+  if (extra) write(ctx, extra, 70, 289, { size: 22, weight: 600, maxWidth: 940 });
 }
 
 type YOf = (day: number) => number;
@@ -119,7 +142,7 @@ function drawTripLabels(ctx: CanvasRenderingContext2D, data: YearData, unit: Uni
     .filter((label) => label.temps.length > 0)
     .sort((a, b) => a.first - b.first);
 
-  const twoLines = labels.length <= 15;
+  const twoLines = labels.length * 64 <= STRIPES_HEIGHT;
   const gap = twoLines ? 64 : Math.min(34, STRIPES_HEIGHT / labels.length);
   const centres = labels.map((label) => yOf((label.first + label.last + 1) / 2));
   const spots = spreadLabels(centres, gap, TOP + gap / 2 - 6, TOP + STRIPES_HEIGHT - gap / 2 + 6);

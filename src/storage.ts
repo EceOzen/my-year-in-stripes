@@ -19,6 +19,14 @@ export function saveForm(form: SavedForm): void {
   }
 }
 
+export function clearForm(): void {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // Nothing was saved, so there is nothing to clear
+  }
+}
+
 export function loadForm(): SavedForm | null {
   try {
     const text = localStorage.getItem(KEY);

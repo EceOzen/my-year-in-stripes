@@ -5,7 +5,7 @@ import { DAY_MS, daysInYear, startOfYear } from "./dates";
 import { ISTANBUL_2026 } from "./demo";
 import { drawYear } from "./draw";
 import { findFacts } from "./facts";
-import { loadForm, saveForm } from "./storage";
+import { clearForm, loadForm, saveForm } from "./storage";
 import { TripCard } from "./tripCard";
 import type { Trip, TripInput, Unit, YearData } from "./types";
 import { buildYear, checkTrip, combine } from "./year";
@@ -217,6 +217,19 @@ form.addEventListener("submit", (event) => {
   void drawFromForm();
 });
 addButton.addEventListener("click", () => addCard().focus());
+
+// The form is remembered between visits, so offer a way to forget it
+const resetButton = document.createElement("button");
+resetButton.type = "button";
+resetButton.className = "rm";
+resetButton.textContent = "Start over";
+resetButton.addEventListener("click", () => {
+  if (!confirm("Clear your home city and all trips?")) return;
+  clearForm();
+  location.reload();
+});
+form.append(resetButton);
+
 yearSelect.addEventListener("change", () => {
   refreshLimits();
   remember();

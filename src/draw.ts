@@ -168,6 +168,7 @@ function drawFooter(ctx: CanvasRenderingContext2D, data: YearData, unit: Unit, [
 
   const lastDay = data.days.findLastIndex((day) => day.temp !== null);
   const small: TextStyle = { size: 17, colour: MUTED, align: "right" };
-  write(ctx, `Daily mean temperature, 1 Jan to ${shortDate(data.year, lastDay)}. Data: Open-Meteo.com, CC BY 4.0`, 1040, 1290, small);
-  write(ctx, `After Ed Hawkins’ climate stripes${data.author ? `  ·  ${data.author}` : ""}`, 1040, 1315, small);
+  write(ctx, `Daily mean temperature, 1 Jan to ${shortDate(data.year, lastDay)}. Data: Open-Meteo.com, CC BY 4.0`, 1040, 1276, small);
+  write(ctx, `After Ed Hawkins’ climate stripes${data.author ? `  ·  ${data.author}` : ""}`, 1040, 1300, small);
+  write(ctx, "Make yours: eceozen.github.io/my-year-in-stripes", 1040, 1325, { ...small, colour: TEXT, weight: 600 });
 }
